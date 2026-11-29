@@ -34,7 +34,7 @@ The ten categories are T-shirt, Trouser, Pullover, Dress, Coat, Sandal, Shirt, S
 - PyTorch
 - Torchvision
 - NumPy
-- Pandas
+- Pandas (historical notebook)
 - Matplotlib
 - Scikit-learn
 - Google Colab
@@ -52,6 +52,7 @@ Architecture:
 - Hidden layer 2: 64 neurons
 - Output: 10 classes
 - Activation function: ReLU
+- Trainable parameters: 109,386
 
 ### Convolutional Neural Network (CNN)
 
@@ -66,6 +67,7 @@ Architecture:
 - Flatten layer: 3,136 features
 - Fully connected layer: 128 neurons
 - Output: 10 classes
+- Trainable parameters: 421,642
 
 ## 6. Training Configuration
 
@@ -83,10 +85,12 @@ The models were evaluated using a separate validation dataset during training an
 
 | Metric | ANN | CNN |
 |---|---:|---:|
-| Best validation accuracy | 87.08% | 90.52% |
+| Best validation accuracy | 87.12% | 90.85% |
 | Test accuracy | 86.72% | 90.31% |
 
-The CNN achieved 3.59 percentage points higher test accuracy than the ANN.
+The CNN achieved 3.59 percentage points higher test accuracy in this run. It also had about 3.85 times as many trainable parameters. The difference reflects the two configurations tested and cannot isolate the effect of convolution from the effect of model capacity.
+
+The published files in [models/](models/) contain the final (fifth) epoch weights. The fifth epoch also had the highest recorded validation accuracy for both models in the historical notebook. CPU inference with the published files reproduced the test scores above and the validation scores on the seed-42 split. The updated training notebook is for future experiments. The stored outputs in the historical notebook document the published run.
 
 ### Category-Level Analysis
 
@@ -123,17 +127,65 @@ Potential improvements include:
 - Investigating methods to improve classification of visually similar clothing categories.
 - Comparing performance across multiple random seeds.
 
-## 11. Project Structure
+## 11. Reproduce the published evaluation
+
+From the repository root, use Python 3.12 to create a virtual environment and install the tested dependencies. The optional CPU wheel index avoids installing CUDA packages on Linux.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+python evaluate.py --output-dir evaluation
+```
+
+The script loads both published checkpoints on CPU and evaluates all 10,000 official test images in inference mode. The first run downloads Fashion-MNIST into `data/`. Use `--data-dir /path/to/data` to reuse an existing dataset cache. If you omit `--output-dir`, the script only prints the scores.
+
+```text
+ANN: 86.72% (8,672/10,000)
+CNN: 90.31% (9,031/10,000)
+```
+
+The `evaluation/` directory contains a category CSV and two labeled confusion matrices. The repository's published results are in [results/](results/).
+
+### Train the models in a future experiment
+
+Open [Train_Fashion_ANN_CNN.ipynb](notebooks/Train_Fashion_ANN_CNN.ipynb) in Jupyter with the environment above and a Python kernel from that environment. Install `ipykernel` in the virtual environment if your Jupyter setup needs a kernel. Start in the repository root or `notebooks/`.
+
+In Colab, open the training notebook and run the following in a setup cell. It uses Colab's preinstalled PyTorch and torchvision pair.
+
+```python
+!git clone https://github.com/sstrawberrymelon/fashion-ann-cnn.git
+%cd fashion-ann-cnn
+```
+
+Use a checkout containing the training notebook and shared modules. The notebook selects CUDA when available and otherwise runs on CPU. The Colab ZIP download is optional and disabled by default.
+
+Future runs use split seed 42 and training seed 42 for initialization and batch order. Each uses its own directory under `training_runs/`, saves the final epoch, then reloads those weights for test evaluation. Training metrics can vary across devices and library versions.
+
+## 12. Project Structure
 
 ```text
 fashion-ann-cnn/
-├── Fashion_ANN_CNN_Project.ipynb
 ├── README.md
+├── requirements.txt
+├── evaluate.py
+├── fashion_mnist.py
+├── notebooks/
+│   ├── Fashion_ANN_CNN_Project.ipynb
+│   ├── Train_Fashion_ANN_CNN.ipynb
+│   └── README.md
 ├── models/
+│   ├── ann_model.pth
+│   ├── cnn_model.pth
+│   └── README.md
 └── results/
+    ├── ann_confusion_matrix.png
+    ├── cnn_confusion_matrix.png
+    ├── category_analysis.csv
+    └── README.md
 ```
 
-## 12. Acknowledgements
+## 13. Acknowledgements
 
 Dataset: Fashion-MNIST, Zalando Research.
 
