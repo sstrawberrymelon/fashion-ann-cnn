@@ -18,3 +18,5 @@ The CNN achieved 3.59 percentage points higher test accuracy than the ANN.
 - cnn_confusion_matrix.png: CNN classification results.
 
 The CNN performed better in 9 out of 10 clothing categories, while both models found Shirt classification particularly challenging.
+
+The plots and rounded CSV are rendered from the original published checkpoints with `evaluate.py`. They preserve the original correct counts and class comparisons. The matrices show the actual class on the vertical axis and the predicted class on the horizontal axis.
